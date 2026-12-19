@@ -21,7 +21,7 @@ prephub:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   ai:
-    enabled: ${AI_ENABLED:false}
+    enabled: ${AI_ENABLED:true}
     provider: openai
     openai:
       api-key: ${OPENAI_API_KEY:default_value}
