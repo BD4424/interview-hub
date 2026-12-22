@@ -9,11 +9,12 @@ import { MockApi } from '../core/mock.api';
 import { MockItem, MockTest } from '../core/mock.models';
 import { IconComponent } from '../shared/icon.component';
 import { ScoreRingComponent } from '../shared/score-ring.component';
+import { ReplaceAnswerButtonComponent } from '../shared/replace-answer-button.component';
 
 type Filter = 'ALL' | 'WEAK' | 'UNANSWERED';
 
 @Component({
-  selector: 'app-mock-test-run', standalone: true, imports: [FormsModule, RouterLink, DatePipe, IconComponent, ScoreRingComponent],
+  selector: 'app-mock-test-run', standalone: true, imports: [FormsModule, RouterLink, DatePipe, IconComponent, ScoreRingComponent, ReplaceAnswerButtonComponent],
   template: `
   @if (error()) { <div class="banner error">{{ error() }}</div> }
   @if (!t()) { <div class="skeleton" style="height:360px;border-radius:18px"></div> }
@@ -204,6 +205,7 @@ type Filter = 'ALL' | 'WEAK' | 'UNANSWERED';
                     @if (e.incorrectStatements.length) { <div class="box bad"><div class="label">✗ Incorrect</div><ul>@for (p of e.incorrectStatements; track p) { <li>{{ p }}</li> }</ul></div> }
                   </div>
                   <div class="label">Model answer</div><p class="pre">{{ e.improvedAnswer }}</p>
+                  <app-replace-answer-button [questionId]="it.questionId" [modelAnswer]="e.improvedAnswer" context="MOCK_TEST" [contextRefId]="t.id" />
                 }
                 @if (it.referenceAnswer) { <div class="label">Reference answer from your bank</div><p class="pre">{{ it.referenceAnswer }}</p> }
                 <div class="row" style="margin-top:.6rem">

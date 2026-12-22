@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { RecentActivityComponent } from './recent-activity.component';
 import { ApiService, errorMessage } from '../core/api.service';
 import { Company, DIFFICULTIES, Difficulty, SessionSummary, SessionType, Tag, Topic } from '../core/models';
 import { IconComponent } from '../shared/icon.component';
@@ -9,7 +10,7 @@ import { IconComponent } from '../shared/icon.component';
 interface Mode { type: SessionType; icon: string; title: string; blurb: string; }
 
 @Component({
-  selector: 'app-interview-home', standalone: true, imports: [FormsModule, RouterLink, DatePipe, IconComponent],
+  selector: 'app-interview-home', standalone: true, imports: [FormsModule, RouterLink, DatePipe, IconComponent, RecentActivityComponent],
   template: `
   <div class="page-header">
     <div><h1>Practice</h1><p>Answer out loud in your head, type it, and get graded like a real interview.</p></div>
@@ -64,8 +65,11 @@ interface Mode { type: SessionType; icon: string; title: string; blurb: string; 
     </div>
   </div>
 
-  <h2>Recent sessions</h2>
-  <div class="card" style="padding:.4rem .6rem">
+  <h2>History</h2>
+  <div class="card" style="margin-bottom:1rem"><app-recent-activity [limit]="20" [showFilter]="true" title="" /></div>
+
+  <details class="card" style="padding:.4rem .6rem">
+    <summary class="muted small" style="cursor:pointer;padding:.3rem 0">Manage practice sessions (delete)</summary>
     @for (s of sessions(); track s.id) {
       <div class="srow">
         <a [routerLink]="['/practice', s.id]"><strong>{{ s.title }}</strong>
@@ -77,7 +81,7 @@ interface Mode { type: SessionType; icon: string; title: string; blurb: string; 
         </span>
       </div>
     } @empty { <div class="empty"><div class="big">🚀</div>Your sessions will appear here.</div> }
-  </div>`,
+  </details>`,
   styles: [`
     .modes { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin-bottom: 1rem; }
     .mode { flex-direction: column; align-items: flex-start; text-align: left; gap: .3rem; background: var(--card); color: var(--ink); border: 1.5px solid var(--line);

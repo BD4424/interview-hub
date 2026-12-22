@@ -21,6 +21,8 @@ export const routes: Routes = [
   { path: 'topics/:id', loadComponent: () => import('./features/topic-detail.component').then(m => m.TopicDetailComponent) },
   { path: 'import', loadComponent: () => import('./features/import-wizard.component').then(m => m.ImportWizardComponent) },
   { path: 'review', loadComponent: () => import('./features/review.component').then(m => m.ReviewComponent) },
+  { path: 'planner', loadComponent: () => import('./features/planner.component').then(m => m.PlannerComponent) },
+  { path: 'ai-tutor', loadComponent: () => import('./features/ai-tutor.component').then(m => m.AiTutorComponent) },
   { path: 'settings', loadComponent: () => import('./features/settings.component').then(m => m.SettingsComponent) },
   { path: 'interview', redirectTo: 'practice' },
   { path: '**', redirectTo: 'dashboard' }

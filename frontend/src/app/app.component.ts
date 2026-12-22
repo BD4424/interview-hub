@@ -77,7 +77,7 @@ export class AppComponent {
     { title: 'Prepare', items: [
       { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' }, { path: '/practice', label: 'Practice & mock interviews', icon: 'practice' },
       { path: '/mock-tests', label: 'Mock tests', icon: 'target' }, { path: '/flashcards', label: 'Flashcards', icon: 'brain' },
-      { path: '/plans', label: 'Interview plans', icon: 'clock' }, { path: '/progress', label: 'Progress', icon: 'progress' },
+      { path: '/plans', label: 'Interview plans', icon: 'clock' }, { path: '/planner', label: 'My planner', icon: 'check' }, { path: '/ai-tutor', label: 'AI tutor', icon: 'spark' }, { path: '/progress', label: 'Progress', icon: 'progress' },
       { path: '/bookmarks', label: 'Bookmarks', icon: 'bookmark' }] },
     { title: 'Library', items: [
       { path: '/questions', label: 'Question bank', icon: 'bank' }, { path: '/topics-tags', label: 'Topics & learning paths', icon: 'tag' },

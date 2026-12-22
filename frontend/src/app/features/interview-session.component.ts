@@ -6,9 +6,10 @@ import { ApiService, errorMessage } from '../core/api.service';
 import { Confidence, Rubric, Session, Turn } from '../core/models';
 import { IconComponent } from '../shared/icon.component';
 import { ScoreRingComponent } from '../shared/score-ring.component';
+import { ReplaceAnswerButtonComponent } from '../shared/replace-answer-button.component';
 
 @Component({
-  selector: 'app-interview-session', standalone: true, imports: [FormsModule, RouterLink, IconComponent, ScoreRingComponent],
+  selector: 'app-interview-session', standalone: true, imports: [FormsModule, RouterLink, IconComponent, ScoreRingComponent, ReplaceAnswerButtonComponent],
   template: `
   @if (error()) { <div class="banner error">{{ error() }}</div> }
   @if (!s()) { <div class="skeleton" style="height:320px;border-radius:18px"></div> }
@@ -78,6 +79,7 @@ import { ScoreRingComponent } from '../shared/score-ring.component';
             }
             <div class="label">Model answer</div>
             <p class="pre">{{ e.improvedAnswer }}</p>
+            <app-replace-answer-button [questionId]="t.questionId" [modelAnswer]="e.improvedAnswer" context="INTERVIEW_SESSION" [contextRefId]="s.id" />
           } @else {
             @if (t.referenceAnswer) {
               <div class="label">Reference answer</div>
@@ -196,7 +198,8 @@ import { ScoreRingComponent } from '../shared/score-ring.component';
                     <ul>@for (p of e.incorrectStatements; track p) { <li>{{ p }}</li> }</ul></div>
                 }
               </div>
-              <details class="more" open><summary>Model answer</summary><p class="pre">{{ e.improvedAnswer }}</p></details>
+              <details class="more" open><summary>Model answer</summary><p class="pre">{{ e.improvedAnswer }}</p>
+                <app-replace-answer-button [questionId]="t.questionId" [modelAnswer]="e.improvedAnswer" context="INTERVIEW_SESSION" [contextRefId]="s.id" /></details>
               @if (e.revisionTopics.length) {
                 <div style="margin-top:.6rem">
                   <span class="muted small">Revise:</span>

@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { RecentActivityComponent } from './recent-activity.component';
+import { PlannerTodayWidgetComponent } from './planner-today-widget.component';
 import { ApiService, errorMessage } from '../core/api.service';
 import { Dashboard, StartSessionRequest, Topic } from '../core/models';
 import { PrefsService } from '../core/prefs.service';
@@ -9,7 +11,7 @@ import { ScoreRingComponent } from '../shared/score-ring.component';
 import { SparkBarsComponent } from '../shared/spark-bars.component';
 
 @Component({
-  selector: 'app-dashboard', standalone: true, imports: [RouterLink, DatePipe, IconComponent, ScoreRingComponent, SparkBarsComponent],
+  selector: 'app-dashboard', standalone: true, imports: [RouterLink, DatePipe, IconComponent, ScoreRingComponent, SparkBarsComponent, RecentActivityComponent, PlannerTodayWidgetComponent],
   template: `
   @if (error()) { <div class="banner error">{{ error() }}</div> }
   @if (!d() && !error()) {
@@ -90,16 +92,12 @@ import { SparkBarsComponent } from '../shared/spark-bars.component';
       </div>
     </div>
 
+    <div style="margin-bottom:1rem"><app-planner-today-widget /></div>
+
     <div class="grid-2">
       <div class="card">
-        <div class="row spread"><h2 style="margin:0">Recent sessions</h2><a routerLink="/practice" class="small">All →</a></div>
-        @for (s of d.recentSessions; track s.id) {
-          <a class="session" [routerLink]="['/practice', s.id]">
-            <div><strong>{{ s.title }}</strong><div class="muted small">{{ s.startedAt | date:'MMM d, h:mm a' }} · {{ s.answered }} answered</div></div>
-            @if (s.overallScore != null) { <span class="chip" [class.ok]="s.overallScore >= 7" [class.warn]="s.overallScore >= 5 && s.overallScore < 7" [class.bad]="s.overallScore < 5">{{ s.overallScore }}/10</span> }
-            @else { <span class="chip diff">{{ s.status === 'ACTIVE' ? 'in progress' : '—' }}</span> }
-          </a>
-        } @empty { <div class="empty"><div class="big">🎤</div>No sessions yet — try a quick mock interview.</div> }
+        <div class="row spread"><h2 style="margin:0">Recent mock tests &amp; sessions</h2><a routerLink="/practice" class="small">All →</a></div>
+        <app-recent-activity [limit]="5" title="" />
       </div>
       <div class="card">
         <h2 style="margin-top:0">Your library</h2>
