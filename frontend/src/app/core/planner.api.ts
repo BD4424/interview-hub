@@ -1,17 +1,15 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  DayView, LibraryItem, PlannedTask, PlannerInsights, PlannerSettings, StatusRequest, TaskRequest, TaskTemplate
-} from '../core/planner.models';
 import { environment } from '../../environments/environment';
-
-const API_BASE = `${environment.apiBase}`;
+import {
+  DayCode, DayView, LibraryItem, PlannedTask, PlannerInsights, PlannerSettings, Recurrence, StatusRequest, TaskRequest, TaskTemplate
+} from './planner.models';
 
 @Injectable({ providedIn: 'root' })
 export class PlannerApi {
   private http = inject(HttpClient);
-  private base = `${API_BASE}/planner`;
+  private base = `${environment.apiBase}/planner`;
 
   day(date?: string): Observable<DayView> {
     const params = date ? new HttpParams().set('date', date) : undefined;
@@ -24,6 +22,16 @@ export class PlannerApi {
   copy(id: number, taskDate: string): Observable<PlannedTask> { return this.http.post<PlannedTask>(`${this.base}/tasks/${id}/copy`, { taskDate }); }
   carry(ids: number[], toDate: string): Observable<PlannedTask[]> { return this.http.post<PlannedTask[]>(`${this.base}/tasks/carry`, { ids, toDate }); }
   carryDay(fromDate: string, toDate: string): Observable<PlannedTask[]> { return this.http.post<PlannedTask[]>(`${this.base}/carry-day`, { fromDate, toDate }); }
+
+  makeRepeating(taskId: number, days: DayCode[]): Observable<PlannedTask> {
+    return this.http.post<PlannedTask>(`${this.base}/tasks/${taskId}/repeat`, { days });
+  }
+  recurrences(): Observable<Recurrence[]> { return this.http.get<Recurrence[]>(`${this.base}/recurrences`); }
+  updateRecurrence(id: number, body: { days?: DayCode[]; title?: string; category?: string }): Observable<Recurrence> {
+    return this.http.put<Recurrence>(`${this.base}/recurrences/${id}`, body);
+  }
+  stopRecurrence(id: number): Observable<void> { return this.http.delete<void>(`${this.base}/recurrences/${id}`); }
+
   library(q = ''): Observable<LibraryItem[]> { return this.http.get<LibraryItem[]>(`${this.base}/library`, { params: new HttpParams().set('q', q) }); }
   saveTemplate(t: TaskTemplate): Observable<TaskTemplate> { return this.http.post<TaskTemplate>(`${this.base}/templates`, t); }
   deleteTemplate(id: number): Observable<void> { return this.http.delete<void>(`${this.base}/templates/${id}`); }

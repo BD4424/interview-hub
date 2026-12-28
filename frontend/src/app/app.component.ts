@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { AuthService } from './core/auth.service';
 import { PrefsService } from './core/prefs.service';
 import { IconComponent } from './shared/icon.component';
 
@@ -12,32 +13,37 @@ interface NavItem { path: string; label: string; icon: string; }
   imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent],
   template: `
   <div class="shell">
-    <header class="topbar">
-      <button class="ghost menu" (click)="open.set(!open())" aria-label="Menu"><app-icon name="bank" /></button>
-      <span class="logo-text">Interview Prep Hub</span>
-    </header>
-    <nav [class.open]="open()">
-      <a class="brand" routerLink="/dashboard">
-        <span class="logo"><app-icon name="spark" [size]="18" [stroke]="2.2" /></span>
-        <span><strong>Interview Prep Hub</strong><small>Practice. Improve. Get hired.</small></span>
-      </a>
-      @for (g of groups; track g.title) {
-        <div class="group">{{ g.title }}</div>
-        @for (l of g.items; track l.path) {
-          <a [routerLink]="l.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: l.path === '/questions' }">
-            <app-icon [name]="l.icon" /> {{ l.label }}
-          </a>
+    @if (auth.loggedIn()) {
+      <header class="topbar">
+        <button class="ghost menu" (click)="open.set(!open())" aria-label="Menu"><app-icon name="bank" /></button>
+        <span class="logo-text">Interview Prep Hub</span>
+      </header>
+      <nav [class.open]="open()">
+        <a class="brand" routerLink="/dashboard">
+          <span class="logo"><app-icon name="spark" [size]="18" [stroke]="2.2" /></span>
+          <span><strong>Interview Prep Hub</strong><small>Practice. Improve. Get hired.</small></span>
+        </a>
+        @for (g of groups; track g.title) {
+          <div class="group">{{ g.title }}</div>
+          @for (l of g.items; track l.path) {
+            <a [routerLink]="l.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: l.path === '/questions' }">
+              <app-icon [name]="l.icon" /> {{ l.label }}
+            </a>
+          }
         }
-      }
-      <div class="foot">
-        <a class="cta" routerLink="/practice"><app-icon name="practice" /> Start practicing</a>
-        <button class="ghost theme" (click)="prefs.toggleTheme()">
-          <app-icon [name]="prefs.theme() === 'dark' ? 'sun' : 'moon'" /> {{ prefs.theme() === 'dark' ? 'Light' : 'Dark' }} mode
-        </button>
-      </div>
-    </nav>
-    @if (open()) { <div class="scrim" (click)="open.set(false)"></div> }
-    <main><router-outlet /></main>
+        <div class="foot">
+          <a class="cta" routerLink="/practice"><app-icon name="practice" /> Start practicing</a>
+          <button class="ghost theme" (click)="prefs.toggleTheme()">
+            <app-icon [name]="prefs.theme() === 'dark' ? 'sun' : 'moon'" /> {{ prefs.theme() === 'dark' ? 'Light' : 'Dark' }} mode
+          </button>
+          <button class="ghost theme" (click)="auth.logout()" [title]="'Signed in as ' + auth.user()">
+            <app-icon name="arrow" /> Log out <span class="who">{{ auth.user() }}</span>
+          </button>
+        </div>
+      </nav>
+      @if (open()) { <div class="scrim" (click)="open.set(false)"></div> }
+    }
+    <main [class.bare]="!auth.loggedIn()"><router-outlet /></main>
   </div>`,
   styles: [`
     .shell { display: flex; min-height: 100vh; }
@@ -56,7 +62,9 @@ interface NavItem { path: string; label: string; icon: string; }
     .cta { display: flex; justify-content: center; align-items: center; gap: .5rem; background: var(--grad); color: #fff; padding: .7rem; border-radius: 12px;
       font-weight: 700; text-decoration: none !important; box-shadow: var(--shadow-lg); }
     .theme { justify-content: flex-start; }
+    .who { margin-left: auto; font-weight: 500; font-size: .78rem; color: var(--muted); max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     main { flex: 1; min-width: 0; padding: 1.75rem 2.25rem 3rem; max-width: 1240px; }
+    main.bare { max-width: none; padding: 1rem; }
     .topbar { display: none; }
     .scrim { display: none; }
     @media (max-width: 860px) {
@@ -72,12 +80,14 @@ interface NavItem { path: string; label: string; icon: string; }
 })
 export class AppComponent {
   prefs = inject(PrefsService);
+  auth = inject(AuthService);
   open = signal(false);
   groups: { title: string; items: NavItem[] }[] = [
     { title: 'Prepare', items: [
       { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' }, { path: '/practice', label: 'Practice & mock interviews', icon: 'practice' },
       { path: '/mock-tests', label: 'Mock tests', icon: 'target' }, { path: '/flashcards', label: 'Flashcards', icon: 'brain' },
-      { path: '/plans', label: 'Interview plans', icon: 'clock' }, { path: '/planner', label: 'My planner', icon: 'check' }, { path: '/ai-tutor', label: 'AI tutor', icon: 'spark' }, { path: '/progress', label: 'Progress', icon: 'progress' },
+      { path: '/plans', label: 'Interview plans', icon: 'clock' }, { path: '/planner', label: 'My planner', icon: 'check' },
+      { path: '/ai-tutor', label: 'AI tutor', icon: 'spark' }, { path: '/progress', label: 'Progress', icon: 'progress' },
       { path: '/bookmarks', label: 'Bookmarks', icon: 'bookmark' }] },
     { title: 'Library', items: [
       { path: '/questions', label: 'Question bank', icon: 'bank' }, { path: '/topics-tags', label: 'Topics & learning paths', icon: 'tag' },
@@ -86,6 +96,7 @@ export class AppComponent {
       { path: '/import', label: 'Import questions', icon: 'upload' }, { path: '/review', label: 'AI review queue', icon: 'review' },
       { path: '/settings', label: 'Settings', icon: 'settings' }] }
   ];
+
   constructor() {
     inject(Router).events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.open.set(false));
   }

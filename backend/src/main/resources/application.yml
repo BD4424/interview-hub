@@ -2,7 +2,7 @@ server:
   port: 8080
 spring:
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/prephub?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    url: ${DB_URL:jdbc:mysql:/interview_prep}
     username: ${DB_USER:root}
     password: ${DB_PASSWORD:root}
   jpa:
@@ -35,3 +35,10 @@ prephub:
     possible-threshold: ${DEDUP_POSSIBLE_THRESHOLD:0.82}
     index-interval-ms: 30000
     index-initial-delay-ms: 5000
+    security:
+    enabled: true
+  auth:
+    jwt-secret: ${JWT_SECRET:}
+    token-hours: ${AUTH_TOKEN_HOURS:12}
+    bootstrap-username: ${PREPHUB_USERNAME:}
+    bootstrap-password: ${PREPHUB_PASSWORD:}

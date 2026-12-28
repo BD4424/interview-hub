@@ -9,16 +9,30 @@ public final class PlannerDtos {
 
     public record Task(Long id, String title, String category, LocalDate taskDate, String priority, String status,
                        int progressPct, Integer estimateMin, Integer actualMin, String notes, int sortOrder,
-                       Long carriedFromId, boolean carriedOver, Instant completedAt) {}
+                       Long carriedFromId, boolean carriedOver, Instant completedAt,
+                       Long recurrenceId, String repeatLabel) {
+        Task withRepeatLabel(String label) {
+            return new Task(id, title, category, taskDate, priority, status, progressPct, estimateMin, actualMin, notes,
+                    sortOrder, carriedFromId, carriedOver, completedAt, recurrenceId, label);
+        }
+    }
 
+    /** repeatDays: null/empty = one-off task; otherwise e.g. ["MON","TUE",...] (all 7 = every day). */
     public record TaskRequest(String title, String category, LocalDate taskDate, String priority,
-                              Integer estimateMin, String notes, Boolean saveAsTemplate) {}
+                              Integer estimateMin, String notes, Boolean saveAsTemplate, List<String> repeatDays) {}
 
     public record StatusRequest(String status, Integer progressPct, Integer actualMin, String notes) {}
 
     public record CopyRequest(LocalDate taskDate) {}
 
     public record CarryRequest(LocalDate fromDate, LocalDate toDate) {}
+
+    public record RepeatRequest(List<String> days) {}
+
+    public record Recurrence(Long id, String title, String category, String priority, Integer estimateMin,
+                             List<String> days, String label, LocalDate startDate, LocalDate endDate, boolean active) {}
+
+    public record RecurrenceRequest(String title, String category, String priority, Integer estimateMin, List<String> days) {}
 
     public record DaySummary(LocalDate date, int planned, int done, int partial, int inProgress, int todo,
                              int skipped, Integer score, int targetPct, boolean targetMet,

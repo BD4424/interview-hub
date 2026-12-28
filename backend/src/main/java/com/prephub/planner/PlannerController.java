@@ -1,28 +1,9 @@
 package com.prephub.planner;
 
-import com.prephub.planner.PlannerDtos.CarryRequest;
-import com.prephub.planner.PlannerDtos.CopyRequest;
-import com.prephub.planner.PlannerDtos.DayView;
-import com.prephub.planner.PlannerDtos.Insights;
-import com.prephub.planner.PlannerDtos.LibraryItem;
-import com.prephub.planner.PlannerDtos.Settings;
-import com.prephub.planner.PlannerDtos.StatusRequest;
-import com.prephub.planner.PlannerDtos.Task;
-import com.prephub.planner.PlannerDtos.TaskRequest;
-import com.prephub.planner.PlannerDtos.Template;
+import com.prephub.planner.PlannerDtos.*;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -41,6 +22,7 @@ public class PlannerController {
         return service.day(date == null ? service.today() : date);
     }
 
+    /** Set repeatDays (e.g. ["MON","WED","FRI"]) to create a repeating task instead of a one-off. */
     @PostMapping("/tasks")
     @ResponseStatus(HttpStatus.CREATED)
     public Task create(@RequestBody TaskRequest r) { return service.create(r); }
@@ -60,6 +42,10 @@ public class PlannerController {
         return service.copy(id, r == null ? null : r.taskDate());
     }
 
+    /** Make an existing one-off task repeat on the given days. */
+    @PostMapping("/tasks/{id}/repeat")
+    public Task repeat(@PathVariable long id, @RequestBody RepeatRequest r) { return service.makeRepeating(id, r); }
+
     /** body: { "ids": [1,2], "toDate": "2026-10-15" } */
     @PostMapping("/tasks/carry")
     public List<Task> carry(@RequestBody Map<String, Object> body) {
@@ -71,6 +57,19 @@ public class PlannerController {
 
     @PostMapping("/carry-day")
     public List<Task> carryDay(@RequestBody CarryRequest r) { return service.carryDay(r.fromDate(), r.toDate()); }
+
+    @GetMapping("/recurrences")
+    public List<Recurrence> recurrences() { return service.recurrences(); }
+
+    @PutMapping("/recurrences/{id}")
+    public Recurrence updateRecurrence(@PathVariable long id, @RequestBody RecurrenceRequest r) {
+        return service.updateRecurrence(id, r);
+    }
+
+    /** Stops repeating after today; past occurrences are kept. */
+    @DeleteMapping("/recurrences/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void stopRecurrence(@PathVariable long id) { service.stopRecurrence(id); }
 
     @GetMapping("/library")
     public List<LibraryItem> library(@RequestParam(required = false) String q) { return service.library(q); }

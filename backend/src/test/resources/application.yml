@@ -8,6 +8,10 @@ spring:
       ddl-auto: none   # Flyway owns the schema
   flyway:
     enabled: true
+
+security:
+  enabled: false
+
 prephub:
   cors:
     allowed-origins: http://localhost:4200
